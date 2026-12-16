@@ -1,3 +1,92 @@
 # Leadership Alignment
 
-Shasta County Office of Education executive search alignment tool. See the stage-1-foundation branch for the first build.
+Shasta County Office of Education's tool for school district executive searches. School boards and candidates complete matching leadership assessments, and county facilitators use the alignment reports to guide board discussion and interviews.
+
+Built with Next.js, hosted on Vercel, with data and logins in Supabase.
+
+## What's in this version (stage 1)
+
+- Staff sign-in page (email and password; no public sign-up)
+- First sign-in with a temporary password forces the staff member to choose their own
+- Admin **Staff** page: create accounts with a temporary password, reset passwords, deactivate and reactivate
+- Admin **Activity** page: sign-ins and account changes, newest first
+- **Searches** dashboard (empty until stage 2)
+- Full database schema with row-level security for everything planned, including searches, private links, responses, frozen reports, the activity log and settings
+
+Coming next: creating searches and the question setup, private links for trustees and candidates, the assessments, the alignment reports and PDF download, and automatic deletion one year after a search closes.
+
+## One-time setup
+
+Do these in order. You'll need about 20 minutes.
+
+### 1. Supabase: create the database
+
+1. Sign in at [supabase.com](https://supabase.com) and click **New project**. Pick a US region and save the database password somewhere safe.
+2. When it's ready, open **SQL Editor > New query**, paste the whole of [`supabase/migrations/0001_initial_schema.sql`](supabase/migrations/0001_initial_schema.sql) and click **Run**. It should finish with "Success. No rows returned".
+3. Under **Authentication > Sign In / Providers**, turn **off** "Allow new users to sign up". Only the admin creates accounts.
+4. Create your own login: **Authentication > Users > Add user > Create new user**, with your email and a strong password, and tick **Auto Confirm User**.
+5. Make yourself admin: open [`supabase/create_first_admin.sql`](supabase/create_first_admin.sql), replace `you@example.org` with your email (three places), paste it into a new SQL query and run it.
+6. Go to **Project Settings > API** (or **API Keys**) and keep this tab open. You need the Project URL, the anon/public key and the service_role key in the next step.
+
+### 2. Vercel: put the site online
+
+1. Sign in at [vercel.com](https://vercel.com) with GitHub and click **Add New > Project**.
+2. Import this repository. Vercel detects Next.js automatically.
+3. Before clicking Deploy, open **Environment Variables** and add:
+
+   | Name | Value |
+   | --- | --- |
+   | `NEXT_PUBLIC_SUPABASE_URL` | Supabase Project URL |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon / public key |
+   | `SUPABASE_SERVICE_ROLE_KEY` | Supabase service_role key (**secret**) |
+
+4. Click **Deploy**. When it finishes, open the site address Vercel gives you and sign in.
+5. In Supabase, go to **Authentication > URL Configuration** and set **Site URL** to your Vercel address.
+
+From now on, every change merged into the `main` branch on GitHub updates the live site automatically.
+
+### Keep the service role key secret
+
+The service role key can read and change everything in the database. It only ever lives in Vercel's environment variables and is only used on the server. Never put it in code, email, chat, or a variable starting with `NEXT_PUBLIC_`. If it's ever exposed, generate a new one in Supabase and update Vercel.
+
+## Free-plan notes
+
+- **Supabase Free** allows 2 active projects and pauses a project after about a week without activity. Data is kept; restore it from the Supabase dashboard before each search, or move to the Pro plan to avoid pausing.
+- **Vercel Hobby** is meant for personal, non-commercial use. Check with county IT whether county use should be on Vercel Pro.
+
+## Running it on a computer (for developers)
+
+```bash
+npm install
+cp .env.example .env.local   # then fill in the three values
+npm run dev                  # http://localhost:3000
+npm run typecheck
+npm run build
+```
+
+## How access works
+
+| Who | How they get in | What they can do |
+| --- | --- | --- |
+| Admin | Email and password | Everything, including staff accounts and the activity log |
+| Facilitator | Email and password | Run every search and view reports |
+| Board member, candidate | A private link per person (stage 2) | Complete only their own assessment, once |
+
+Access rules are enforced inside the database (row-level security), not only by hiding things on screen. Signed-out visitors can't read any table. Staff accounts, the activity log and settings can only be changed by the server after it checks the person's role.
+
+## Project layout
+
+```
+src/app/login/                  Staff sign-in
+src/app/(staff)/dashboard/      Searches list
+src/app/(staff)/change-password/
+src/app/(staff)/admin/staff/    Admin: staff accounts
+src/app/(staff)/admin/activity/ Admin: activity log
+src/lib/                        Supabase clients, auth checks, activity log helpers
+src/middleware.ts               Keeps sessions fresh and protects staff pages
+supabase/migrations/            Database schema and access rules
+```
+
+## Dependency note
+
+`npm audit` reports a PostCSS advisory inside Next.js 15. It affects processing of untrusted CSS at build time; this project only builds its own CSS, so it isn't exploitable here. It clears when the project moves to Next.js 16.
