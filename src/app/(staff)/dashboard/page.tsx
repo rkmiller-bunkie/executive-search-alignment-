@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { requireStaff } from "@/lib/auth";
 import { POSITION_LABELS, STATUS_LABELS, formatDate } from "@/lib/labels";
+import { DeleteSearchButton } from "./DeleteSearchButton";
 
 export const metadata: Metadata = { title: "Searches | Leadership Alignment" };
 
@@ -19,7 +20,8 @@ export default async function DashboardPage({
 }: {
   searchParams: Promise<{ password?: string; deleted?: string }>;
 }) {
-  const { supabase } = await requireStaff();
+  const { supabase, profile } = await requireStaff();
+  const isAdmin = profile.role === "admin";
   const { password, deleted } = await searchParams;
   const { data: searches, error } = await supabase
     .from("searches")
@@ -55,13 +57,13 @@ export default async function DashboardPage({
         </div>
       )}
 
-      {open.length > 0 && <SearchTable title="Open searches" rows={open} />}
-      {closed.length > 0 && <SearchTable title="Closed searches" rows={closed} />}
+      {open.length > 0 && <SearchTable title="Open searches" rows={open} isAdmin={isAdmin} />}
+      {closed.length > 0 && <SearchTable title="Closed searches" rows={closed} isAdmin={isAdmin} />}
     </>
   );
 }
 
-function SearchTable({ title, rows }: { title: string; rows: SearchRow[] }) {
+function SearchTable({ title, rows, isAdmin }: { title: string; rows: SearchRow[]; isAdmin: boolean }) {
   return (
     <section className="card">
       <h2>{title}</h2>
@@ -74,6 +76,7 @@ function SearchTable({ title, rows }: { title: string; rows: SearchRow[] }) {
               <th>Stage</th>
               <th>Target date</th>
               <th>Created</th>
+              {isAdmin && <th><span className="sr">Actions</span></th>}
             </tr>
           </thead>
           <tbody>
@@ -90,6 +93,11 @@ function SearchTable({ title, rows }: { title: string; rows: SearchRow[] }) {
                 </td>
                 <td data-l="Target date">{formatDate(s.target_date)}</td>
                 <td data-l="Created">{formatDate(s.created_at)}</td>
+                {isAdmin && (
+                  <td data-l="" className="row-delete">
+                    <DeleteSearchButton searchId={s.id} district={s.district_name} />
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
