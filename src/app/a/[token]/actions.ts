@@ -12,11 +12,13 @@ export async function submitAssessment(token: string, answersJson: string): Prom
   if (link.state === "submitted") return { ok: true };
   if (link.state !== "ok") {
     return {
-      closed: true,
+      closed: link.state !== "error",
       error:
         link.state === "expired"
           ? "This link expired before your answers were saved. Please contact your search facilitator for a new link."
-          : "This link is no longer active, so your answers couldn't be saved. Please contact your search facilitator.",
+          : link.state === "error"
+            ? "Your answers couldn't be saved because of a problem on our end. Please keep this page open and try again in a few minutes."
+            : "This link is no longer active, so your answers couldn't be saved. Please contact your search facilitator.",
     };
   }
   const { participant, search } = link;
