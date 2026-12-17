@@ -7,7 +7,16 @@ export type ActivityAction =
   | "staff_created"
   | "staff_password_reset"
   | "staff_deactivated"
-  | "staff_reactivated";
+  | "staff_reactivated"
+  | "search_created"
+  | "search_updated"
+  | "setup_saved"
+  | "participant_added"
+  | "participant_removed"
+  | "link_created"
+  | "reminder_link_created"
+  | "board_round_closed"
+  | "response_submitted";
 
 /**
  * Append an entry to the activity log. Written with the service role so the
