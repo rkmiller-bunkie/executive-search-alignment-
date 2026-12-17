@@ -1,9 +1,8 @@
 import Image from "next/image";
 import type { InterviewGuide } from "@/lib/guide";
 
-/** The printable interview guide. The facilitator notes are hidden in print. */
+/** The printable list of suggested questions. Facilitator notes are hidden in print. */
 export function GuideDocument({ guide, district, position, finalizedOn }: { guide: InterviewGuide; district: string; position: string; finalizedOn: string }) {
-  let n = 0;
   return (
     <article className="report guide-doc">
       <div className="report-top">
@@ -15,48 +14,17 @@ export function GuideDocument({ guide, district, position, finalizedOn }: { guid
       <p className="report-meta">
         {district} · {position} search · Finalized {finalizedOn}
       </p>
-      <h1 className="report-title">Interview guide</h1>
-
-      <div className="guide-instr">
-        <b>Ask every candidate the same questions, in the same order.</b> Use the follow-up prompts as written, and record notes
-        under each question.
-      </div>
-      <div className="guide-fill print-only">
-        <span>Candidate: ______________________________</span>
-        <span>Interviewer: ______________________</span>
-        <span>Date: ____________</span>
-      </div>
+      <h1 className="report-title">Suggested interview questions</h1>
+      <p className="lede">Ask every candidate the same questions and follow-ups.</p>
 
       <section className="rsec">
-        <h2>Part 1: County standard questions</h2>
-        {guide.standardQuestions.length === 0 ? (
-          <p className="lede">Use the county&apos;s standard interview questions (provided separately).</p>
+        {guide.topics.length === 0 ? (
+          <p className="lede">No suggested questions for this search.</p>
         ) : (
-          guide.standardQuestions.map((q) => {
-            n += 1;
-            return (
-              <div className="gq" key={`s-${n}`}>
-                <p className="gq-text">
-                  <b>{n}.</b> {q}
-                </p>
-                <div className="gq-notes print-only" />
-              </div>
-            );
-          })
-        )}
-      </section>
-
-      {guide.topics.length > 0 && (
-        <section className="rsec">
-          <h2>Part 2: Leadership alignment questions</h2>
-          <p className="lede">These supplement the standard questions. Every candidate is asked all of them.</p>
-          {guide.topics.map((t) => {
-            n += 1;
-            return (
-              <div className="gq" key={t.id}>
-                <p className="gq-text">
-                  <b>{n}.</b> {t.question}
-                </p>
+          <ol className="gq-list">
+            {guide.topics.map((t) => (
+              <li className="gq" key={t.id}>
+                <p className="gq-text">{t.question}</p>
                 {t.probes.length > 0 && (
                   <ul className="gq-probes">
                     {t.probes.map((p) => (
@@ -67,17 +35,16 @@ export function GuideDocument({ guide, district, position, finalizedOn }: { guid
                 <p className="why no-print">
                   <span className="pill">Facilitator only</span> {t.title}: {t.why}
                 </p>
-                <div className="gq-notes print-only" />
-              </div>
-            );
-          })}
-        </section>
-      )}
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
 
       <footer className="report-foot">
-        Part 2 questions were generated from the board&apos;s and candidates&apos; leadership alignment assessments ({guide.candidateCount}{" "}
-        candidate{guide.candidateCount === 1 ? "" : "s"}) and worded so they don&apos;t indicate a preferred answer. Prepared by the
-        Shasta County Office of Education search facilitator.
+        Generated from the board&apos;s and candidates&apos; leadership alignment assessments ({guide.candidateCount} candidate
+        {guide.candidateCount === 1 ? "" : "s"}) and worded so they don&apos;t indicate a preferred answer. Use alongside the
+        county&apos;s standard interview questions.
       </footer>
     </article>
   );

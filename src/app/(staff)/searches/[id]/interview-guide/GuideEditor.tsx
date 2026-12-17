@@ -15,7 +15,6 @@ type Props = {
 export function GuideEditor({ searchId, guide, submittedCandidates, totalCandidates }: Props) {
   const router = useRouter();
   const [topics, setTopics] = useState<GuideTopic[]>(guide?.topics ?? []);
-  const [standard, setStandard] = useState((guide?.standardQuestions ?? []).join("\n"));
   const [msg, setMsg] = useState<{ ok?: string; error?: string }>({});
   const [busy, start] = useTransition();
   const [confirmGen, setConfirmGen] = useState(false);
@@ -26,7 +25,7 @@ export function GuideEditor({ searchId, guide, submittedCandidates, totalCandida
     generatedAt: guide?.generatedAt ?? new Date().toISOString(),
     candidateCount: guide?.candidateCount ?? submittedCandidates,
     topics,
-    standardQuestions: standard.split("\n").map((s) => s.trim()).filter(Boolean),
+    standardQuestions: [],
   });
 
   function run(fn: () => Promise<{ ok?: string; error?: string }>, after?: () => void) {
@@ -71,7 +70,7 @@ export function GuideEditor({ searchId, guide, submittedCandidates, totalCandida
         </p>
         {guide && confirmGen ? (
           <div className="row-actions">
-            <span>Replace the alignment questions below? Your standard questions are kept.</span>
+            <span>Replace the questions below with a fresh set?</span>
             <button
               type="button"
               className="btn small"
@@ -104,27 +103,12 @@ export function GuideEditor({ searchId, guide, submittedCandidates, totalCandida
       {guide && (
         <>
           <section className="card">
-            <h2>Part 1: County standard questions</h2>
-            <p className="lede" style={{ marginTop: 0 }}>
-              Paste the county&apos;s standard interview questions, one per line. They come first in the printed guide. Leave this
-              empty if they&apos;re in a separate document.
-            </p>
-            <textarea
-              aria-label="County standard questions, one per line"
-              rows={8}
-              value={standard}
-              onChange={(e) => setStandard(e.target.value)}
-              placeholder={"Why are you interested in serving this district?\nTell us about your experience with..."}
-            />
-          </section>
-
-          <section className="card">
-            <h2>Part 2: Leadership alignment questions</h2>
+            <h2>Suggested questions</h2>
             <p className="lede" style={{ marginTop: 0 }}>
               Generated from where the board feels strongly and where candidates differ. Edit the wording if you like, but keep
               it neutral: avoid hinting at the answer the board prefers.
             </p>
-            {topics.length === 0 && <p>No alignment questions. Regenerate, or rely on the standard questions.</p>}
+            {topics.length === 0 && <p>No questions left. Regenerate to get a fresh set.</p>}
             {topics.map((t, i) => (
               <div className="gtopic" key={t.id}>
                 <div className="gtopic-head">
