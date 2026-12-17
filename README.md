@@ -30,9 +30,9 @@ Built with Next.js, hosted on Vercel, with data and logins in Supabase.
 - Admin **Settings**: retention period, link lifetime, expiring-soon warning, and the list of scheduled deletions
 
 **Interview guide**
-- One **shared interview guide** per search, so every candidate is asked the same questions. County standard questions come first; leadership alignment questions are generated across all candidates from where the board feels strongly and where candidates differ, worded neutrally, each with the same follow-up prompts.
-- Facilitators can edit, reorder or remove questions, then **finalize** the guide (locks it) before interviews. Printable panel packet with note space under each question.
-- Candidate alignment reports now show a printed **Summary of alignment** (strongest alignment and largest differences) instead of per-candidate questions, plus **facilitator-only listening notes** that point to the shared questions most relevant to that candidate. The notes are never printed.
+- One list of **suggested interview questions** per search, so every candidate is asked the same targeted questions. Generated across all candidates from where the board feels strongly and where candidates differ, worded neutrally, each with the same follow-up prompts. Use alongside the county's standard interview questions.
+- Facilitators can edit, reorder or remove questions, then **finalize** the list (locks it) before interviews. Prints as a simple numbered list.
+- Candidate alignment reports show a printed **Summary of alignment** (strongest alignment and largest differences) instead of per-candidate questions, plus **facilitator-only listening notes** that point to the shared questions most relevant to that candidate. The notes are never printed.
 
 ### How private links work
 

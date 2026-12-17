@@ -44,9 +44,9 @@ export default async function InterviewGuidePage({ params }: { params: Promise<{
       </p>
       <h1>Interview guide</h1>
       <p className="lede">
-        One set of questions for every candidate in this search. The county&apos;s standard questions come first; the leadership
-        alignment questions are generated from where the board feels strongly and where candidates differ, across all candidates.
-        Finalize the guide before interviews start so everyone is asked the same questions.
+        Suggested questions for every candidate in this search, generated from where the board feels strongly and where
+        candidates differ, across all candidates. Use them alongside the county&apos;s standard interview questions, and finalize
+        the list before interviews start so everyone is asked the same questions.
       </p>
       {closed && !search.interview_guide ? (
         <p className="notice">This search was closed without an interview guide.</p>

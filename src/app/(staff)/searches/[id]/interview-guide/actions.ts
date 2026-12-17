@@ -33,8 +33,6 @@ export async function generateGuideAction(searchId: string): Promise<GuideResult
   if (!candidates.length) return { error: "At least one candidate must submit before a guide can be generated." };
 
   const guide = generateGuide(search.question_setup, board, candidates);
-  // Keep any standard questions already entered.
-  guide.standardQuestions = search.interview_guide?.standardQuestions ?? [];
 
   const { error } = await supabase.from("searches").update({ interview_guide: guide }).eq("id", search.id);
   if (error) return { error: `The guide could not be saved: ${error.message}` };
