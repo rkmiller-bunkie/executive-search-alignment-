@@ -345,3 +345,12 @@ ol.qs li span { display: block; font-size: 13px; color: var(--mute); margin-top:
 .facilitator-only h2 { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .facilitator-only .pill { font-size: 12px; background: color-mix(in srgb, var(--acc) 25%, transparent); color: #7a4a0c; }
 @media screen and (max-width: 820px) { .summary-grid { grid-template-columns: 1fr; } }
+
+/* Delete from the searches list */
+.row-delete { text-align: right; }
+.confirm-delete { text-align: left; min-width: min(360px, 80vw); }
+.confirm-delete p { margin: 0 0 8px; font-size: 14px; }
+.confirm-delete .copy-row { flex-wrap: wrap; }
+.confirm-delete .copy-row input { min-width: 120px; }
+.confirm-delete .error { margin-top: 6px; font-size: 14px; }
+@media (max-width: 600px) { .row-delete { justify-content: flex-start; } .row-delete::before { content: none !important; } }
