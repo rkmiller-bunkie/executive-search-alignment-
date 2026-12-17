@@ -23,6 +23,7 @@ Do these in order. You'll need about 20 minutes.
 
 1. Sign in at [supabase.com](https://supabase.com) and click **New project**. Pick a US region and save the database password somewhere safe.
 2. When it's ready, open **SQL Editor > New query**, paste the whole of [`supabase/migrations/0001_initial_schema.sql`](supabase/migrations/0001_initial_schema.sql) and click **Run**. It should finish with "Success. No rows returned".
+   Then do the same with [`supabase/migrations/0002_table_grants.sql`](supabase/migrations/0002_table_grants.sql). Without it, sign-in fails with "permission denied for table profiles".
 3. Under **Authentication > Sign In / Providers**, turn **off** "Allow new users to sign up". Only the admin creates accounts.
 4. Create your own login: **Authentication > Users > Add user > Create new user**, with your email and a strong password, and tick **Auto Confirm User**.
 5. Make yourself admin: open [`supabase/create_first_admin.sql`](supabase/create_first_admin.sql), replace `you@example.org` with your email (three places), paste it into a new SQL query and run it.
