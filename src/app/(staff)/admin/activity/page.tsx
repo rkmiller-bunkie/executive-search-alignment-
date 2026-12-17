@@ -20,6 +20,12 @@ const ACTION_LABELS: Record<string, string> = {
   reminder_link_created: "Created a reminder link",
   board_round_closed: "Closed a board round",
   response_submitted: "Assessment submitted",
+  search_closed: "Closed a search and froze its reports",
+  search_reopened: "Reopened a search",
+  search_deleted: "Deleted a search",
+  search_deleted_retention: "Search deleted automatically (retention period ended)",
+  report_viewed: "Viewed a report",
+  settings_updated: "Changed site settings",
 };
 
 type Row = {
@@ -64,7 +70,7 @@ export default async function ActivityPage() {
                     <td data-l="Who">{r.actor?.full_name || r.actor?.email || "System"}</td>
                     <td data-l="What">{ACTION_LABELS[r.action] ?? r.action}</td>
                     <td data-l="Details" style={{ overflowWrap: "anywhere" }}>
-                      {[r.detail?.district, r.detail?.name, r.detail?.email].filter((v) => typeof v === "string").join(" · ")}
+                      {[r.detail?.district, r.detail?.report, r.detail?.name, r.detail?.email].filter((v) => typeof v === "string").join(" · ")}
                     </td>
                   </tr>
                 ))}

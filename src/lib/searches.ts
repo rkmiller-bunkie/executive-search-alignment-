@@ -17,6 +17,7 @@ export type Search = {
   question_setup: QuestionSetup;
   board_round_closed_at: string | null;
   closed_at: string | null;
+  delete_after: string | null;
   created_at: string;
 };
 
@@ -37,7 +38,7 @@ export type Participant = {
 export type DisplayStatus = "not_sent" | "sent" | "expiring" | "expired" | "submitted";
 
 export const SEARCH_COLUMNS =
-  "id, district_name, position_type, position_title, facilitator_id, start_date, target_date, status, question_setup, board_round_closed_at, closed_at, created_at";
+  "id, district_name, position_type, position_title, facilitator_id, start_date, target_date, status, question_setup, board_round_closed_at, closed_at, delete_after, created_at";
 
 export const PARTICIPANT_COLUMNS =
   "id, search_id, kind, name, email, token_hash, link_expires_at, status, sent_at, submitted_at, created_at";

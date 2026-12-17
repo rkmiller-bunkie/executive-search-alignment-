@@ -16,7 +16,12 @@ export type ActivityAction =
   | "link_created"
   | "reminder_link_created"
   | "board_round_closed"
-  | "response_submitted";
+  | "response_submitted"
+  | "search_closed"
+  | "search_reopened"
+  | "search_deleted"
+  | "report_viewed"
+  | "settings_updated";
 
 /**
  * Append an entry to the activity log. Written with the service role so the

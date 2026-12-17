@@ -3,8 +3,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
 import { POSITION_LABELS, STATUS_LABELS, formatDate } from "@/lib/labels";
-import { displayStatus, loadSearch, readSetting, setupLocked, staffDirectory } from "@/lib/searches";
-import { BoardPanel, type BoardRow } from "./BoardPanel";
+import { displayStatus, loadSearch, readSetting, setupLocked, staffDirectory, type Participant } from "@/lib/searches";
+import { ParticipantPanel, type ParticipantRow } from "./ParticipantPanel";
+import { LifecycleControls } from "./LifecycleControls";
 
 export const metadata: Metadata = { title: "Search | Leadership Alignment" };
 
@@ -17,7 +18,7 @@ export default async function SearchPage({
 }) {
   const { id } = await params;
   const { saved } = await searchParams;
-  const { supabase } = await requireStaff();
+  const { supabase, profile } = await requireStaff();
   const loaded = await loadSearch(supabase, id);
   if (!loaded) notFound();
   const { search, participants } = loaded;
@@ -28,22 +29,24 @@ export default async function SearchPage({
   const setup = search.question_setup;
   const locked = setupLocked(participants);
   const roundClosed = Boolean(search.board_round_closed_at);
+  const closed = search.status === "closed";
 
-  const boardRows: BoardRow[] = participants
-    .filter((p) => p.kind === "board")
-    .map((p) => {
-      let status: BoardRow["status"] = displayStatus(p, reminderDays);
-      if (roundClosed && status !== "submitted") status = "no_response";
-      return {
-        id: p.id,
-        name: p.name,
-        email: p.email,
-        status,
-        sent: formatDate(p.sent_at),
-        expires: formatDate(p.link_expires_at),
-        submitted: p.submitted_at ? `on ${formatDate(p.submitted_at)}` : "",
-      };
-    });
+  const toRow = (p: Participant, noResponse: boolean): ParticipantRow => {
+    let status: ParticipantRow["status"] = displayStatus(p, reminderDays);
+    if (noResponse && status !== "submitted") status = "no_response";
+    return {
+      id: p.id,
+      name: p.name,
+      email: p.email,
+      status,
+      sent: formatDate(p.sent_at),
+      expires: formatDate(p.link_expires_at),
+      submitted: p.submitted_at ? `on ${formatDate(p.submitted_at)}` : "",
+    };
+  };
+  const boardRows = participants.filter((p) => p.kind === "board").map((p) => toRow(p, roundClosed));
+  const candidateRows = participants.filter((p) => p.kind === "candidate").map((p) => toRow(p, closed));
+  const boardSubmitted = boardRows.filter((r) => r.status === "submitted").length;
 
   return (
     <>
@@ -67,7 +70,7 @@ export default async function SearchPage({
       <section className="card">
         <div className="head-row" style={{ marginBottom: 6 }}>
           <h2>Questions</h2>
-          {locked ? (
+          {locked || closed ? (
             <span className="pill">Locked: links have been sent</span>
           ) : (
             <Link className="btn ghost small" href={`/searches/${search.id}/setup`}>
@@ -87,21 +90,50 @@ export default async function SearchPage({
         )}
       </section>
 
-      <BoardPanel
+      <ParticipantPanel
+        kind="board"
         searchId={search.id}
         rows={boardRows}
         roundClosed={roundClosed}
         roundClosedOn={formatDate(search.board_round_closed_at)}
-        searchClosed={search.status === "closed"}
+        editable={!roundClosed && !closed}
       />
 
-      <section className="card" style={{ opacity: 0.75 }}>
-        <h2>Candidates and alignment reports</h2>
+      <section className="card">
+        <div className="head-row" style={{ marginBottom: 6 }}>
+          <h2>Board alignment check</h2>
+          {roundClosed && boardSubmitted > 0 && (
+            <Link className="btn small" href={`/searches/${search.id}/board-report`}>
+              Open board alignment check
+            </Link>
+          )}
+        </div>
         <p className="lede" style={{ margin: 0 }}>
-          Candidate links, the board alignment check and candidate alignment reports arrive in the next build stage.
-          {roundClosed ? " The board round is complete, so this search is ready for them." : ""}
+          {roundClosed
+            ? "Review where trustees agree and disagree, and settle major disagreements with the board before candidate interviews."
+            : "Unlocks when every trustee has submitted or the board round is closed."}
         </p>
       </section>
+
+      <ParticipantPanel
+        kind="candidate"
+        searchId={search.id}
+        rows={candidateRows}
+        roundClosed={false}
+        roundClosedOn=""
+        editable={roundClosed && !closed}
+        lockedNote={closed ? "The search is closed." : "Candidates can be added once the board round is closed and you've reviewed the board alignment check."}
+        reportLinks
+      />
+
+      <LifecycleControls
+        searchId={search.id}
+        status={search.status}
+        canClose={roundClosed}
+        isAdmin={profile.role === "admin"}
+        deleteAfter={formatDate(search.delete_after)}
+        pendingCandidates={candidateRows.filter((r) => r.status !== "submitted").length}
+      />
     </>
   );
 }
