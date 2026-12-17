@@ -20,7 +20,14 @@ Built with Next.js, hosted on Vercel, with data and logins in Supabase.
 - **Private-link assessment** (`/a/<link>`): trustees complete the board version; links work once, expire after 14 days, and are stored only as a hash
 - **Board round**: closes automatically when every trustee submits, or the facilitator can close it early
 
-Coming next (stage 3): candidate links, the board alignment check, candidate alignment reports, PDF download, closing and freezing a search, and automatic deletion one year after closing.
+**Stage 3**
+- **Candidates**: unlock once the board round is closed; same private links, ready-to-paste invitations (which never mention the board's assessment) and reminders
+- **Board alignment check**: where trustees agree and disagree, by domain, with trustees shown as Trustee A, B, C
+- **Candidate alignment report**: gaps against the board average by domain, priority points, time balance, board disagreements and suggested interview questions
+- **Print or save as PDF** from either report (letter size, interview questions on their own page)
+- **Close search**: freezes every report, turns off outstanding links and sets the deletion date; **reopen** to fix a mistake
+- **Automatic deletion** of closed searches after the retention period (12 months by default) via a nightly database job; admins can delete a search early
+- Admin **Settings**: retention period, link lifetime, expiring-soon warning, and the list of scheduled deletions
 
 ### How private links work
 
@@ -37,6 +44,7 @@ Do these in order. You'll need about 20 minutes.
 1. Sign in at [supabase.com](https://supabase.com) and click **New project**. Pick a US region and save the database password somewhere safe.
 2. When it's ready, open **SQL Editor > New query**, paste the whole of [`supabase/migrations/0001_initial_schema.sql`](supabase/migrations/0001_initial_schema.sql) and click **Run**. It should finish with "Success. No rows returned".
    Then do the same with [`supabase/migrations/0002_table_grants.sql`](supabase/migrations/0002_table_grants.sql). Without it, sign-in fails with "permission denied for table profiles".
+   Then run [`supabase/migrations/0003_retention_job.sql`](supabase/migrations/0003_retention_job.sql), which schedules the nightly deletion of expired searches. If it reports that `pg_cron` isn't available, turn on **Integrations > Cron** in Supabase and run it again.
 3. Under **Authentication > Sign In / Providers**, turn **off** "Allow new users to sign up". Only the admin creates accounts.
 4. Create your own login: **Authentication > Users > Add user > Create new user**, with your email and a strong password, and tick **Auto Confirm User**.
 5. Make yourself admin: open [`supabase/create_first_admin.sql`](supabase/create_first_admin.sql), replace `you@example.org` with your email (three places), paste it into a new SQL query and run it.

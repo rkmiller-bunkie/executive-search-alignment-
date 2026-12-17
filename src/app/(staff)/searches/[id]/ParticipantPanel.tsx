@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useState } from "react";
 import { participantAction, closeBoardRound, type ParticipantActionState, type RoundState } from "./actions";
 import type { DisplayStatus } from "@/lib/searches";
 
-export type BoardRow = {
+export type ParticipantRow = {
   id: string;
   name: string;
   email: string | null;
@@ -14,7 +15,7 @@ export type BoardRow = {
   submitted: string;
 };
 
-const STATUS: Record<BoardRow["status"], { label: string; cls: string }> = {
+const STATUS: Record<ParticipantRow["status"], { label: string; cls: string }> = {
   not_sent: { label: "Link not sent", cls: "" },
   sent: { label: "Link sent", cls: "admin" },
   expiring: { label: "Expiring soon", cls: "warn" },
@@ -23,27 +24,30 @@ const STATUS: Record<BoardRow["status"], { label: string; cls: string }> = {
   no_response: { label: "Did not respond", cls: "off" },
 };
 
-export function BoardPanel({
-  searchId,
-  rows,
-  roundClosed,
-  roundClosedOn,
-  searchClosed,
-}: {
+type Props = {
+  kind: "board" | "candidate";
   searchId: string;
-  rows: BoardRow[];
+  rows: ParticipantRow[];
+  /** Board: the round is closed. Candidate: not used. */
   roundClosed: boolean;
   roundClosedOn: string;
-  searchClosed: boolean;
-}) {
+  /** Adding and links are allowed right now. */
+  editable: boolean;
+  lockedNote?: string;
+  reportLinks?: boolean;
+};
+
+export function ParticipantPanel({ kind, searchId, rows, roundClosed, roundClosedOn, editable, lockedNote, reportLinks }: Props) {
   const [state, action, pending] = useActionState<ParticipantActionState, FormData>(participantAction, {});
   const [round, closeAction, closing] = useActionState<RoundState, FormData>(closeBoardRound, {});
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const [confirmClose, setConfirmClose] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
 
+  const isBoard = kind === "board";
+  const who = isBoard ? "trustee" : "candidate";
+  const Who = isBoard ? "Trustee" : "Candidate";
   const submitted = rows.filter((r) => r.status === "submitted").length;
-  const editable = !roundClosed && !searchClosed;
 
   async function copy(label: string, text: string) {
     try {
@@ -56,21 +60,24 @@ export function BoardPanel({
   }
 
   return (
-    <section className="card" id="board">
+    <section className="card" id={kind}>
       <div className="head-row" style={{ marginBottom: 10 }}>
         <div>
-          <h2>Board assessment</h2>
+          <h2>{isBoard ? "Board assessment" : "Candidate assessment"}</h2>
           <p className="lede" style={{ margin: 0 }}>
-            {rows.length === 0
-              ? "Add each trustee, then create their private link."
-              : `${submitted} of ${rows.length} trustees have submitted.`}
+            {lockedNote && !editable && rows.length === 0
+              ? lockedNote
+              : rows.length === 0
+                ? `Add each ${who}, then create their private link.`
+                : `${submitted} of ${rows.length} ${who}s have submitted.`}
           </p>
         </div>
-        {roundClosed ? (
-          <span className="pill ok">Board round closed {roundClosedOn}</span>
-        ) : (
-          rows.length > 0 && <span className="pill">Results stay locked until every trustee submits or the round is closed</span>
-        )}
+        {isBoard &&
+          (roundClosed ? (
+            <span className="pill ok">Board round closed {roundClosedOn}</span>
+          ) : (
+            rows.length > 0 && <span className="pill">Results stay locked until every trustee submits or the round is closed</span>
+          ))}
       </div>
 
       {state.error && <p className="notice warn" role="alert">{state.error}</p>}
@@ -85,17 +92,17 @@ export function BoardPanel({
             shown only now; if it&apos;s lost, create a new one (the old link then stops working).
           </p>
           <div className="field" style={{ marginBottom: 8 }}>
-            <label htmlFor="msg-subject">Subject</label>
+            <label htmlFor={`${kind}-msg-subject`}>Subject</label>
             <div className="copy-row">
-              <input id="msg-subject" type="text" readOnly value={state.message.subject} />
+              <input id={`${kind}-msg-subject`} type="text" readOnly value={state.message.subject} />
               <button type="button" className="btn ghost small" onClick={() => copy("subject", state.message!.subject)}>
                 {copied === "subject" ? "Copied" : "Copy"}
               </button>
             </div>
           </div>
           <div className="field" style={{ marginBottom: 8 }}>
-            <label htmlFor="msg-body">Message</label>
-            <textarea id="msg-body" readOnly value={state.message.body} rows={12} />
+            <label htmlFor={`${kind}-msg-body`}>Message</label>
+            <textarea id={`${kind}-msg-body`} readOnly value={state.message.body} rows={12} />
           </div>
           <div className="row-actions">
             <button type="button" className="btn small" onClick={() => copy("body", state.message!.body)}>
@@ -113,7 +120,7 @@ export function BoardPanel({
           <table className="stack">
             <thead>
               <tr>
-                <th>Trustee</th>
+                <th>{Who}</th>
                 <th>Status</th>
                 <th>Link sent</th>
                 <th>Expires</th>
@@ -125,7 +132,7 @@ export function BoardPanel({
                 const s = STATUS[r.status];
                 return (
                   <tr key={r.id}>
-                    <td data-l="Trustee">
+                    <td data-l={Who}>
                       <b>{r.name}</b>
                       {r.email && <div style={{ fontSize: 14, color: "var(--mute)", overflowWrap: "anywhere" }}>{r.email}</div>}
                     </td>
@@ -136,7 +143,12 @@ export function BoardPanel({
                     <td data-l="Link sent">{r.sent}</td>
                     <td data-l="Expires">{r.status === "submitted" || r.status === "no_response" ? "—" : r.expires}</td>
                     <td data-l="Actions">
-                      {editable && r.status !== "submitted" && (
+                      {reportLinks && r.status === "submitted" && (
+                        <Link className="btn small" href={`/searches/${searchId}/report/${r.id}`}>
+                          Alignment report
+                        </Link>
+                      )}
+                      {editable && r.status !== "submitted" && r.status !== "no_response" && (
                         <div className="row-actions">
                           <form action={action}>
                             <input type="hidden" name="search_id" value={searchId} />
@@ -178,21 +190,22 @@ export function BoardPanel({
         <form action={action} className="add-row">
           <input type="hidden" name="search_id" value={searchId} />
           <input type="hidden" name="intent" value="add" />
+          <input type="hidden" name="kind" value={kind} />
           <div className="field">
-            <label htmlFor="trustee-name">Trustee name</label>
-            <input id="trustee-name" name="name" type="text" autoComplete="off" required />
+            <label htmlFor={`${kind}-name`}>{Who} name</label>
+            <input id={`${kind}-name`} name="name" type="text" autoComplete="off" required />
           </div>
           <div className="field">
-            <label htmlFor="trustee-email">Email (optional, for your reference)</label>
-            <input id="trustee-email" name="email" type="email" autoComplete="off" />
+            <label htmlFor={`${kind}-email`}>Email (optional, for your reference)</label>
+            <input id={`${kind}-email`} name="email" type="email" autoComplete="off" />
           </div>
           <button className="btn ghost" type="submit" disabled={pending}>
-            Add trustee
+            Add {who}
           </button>
         </form>
       )}
 
-      {editable && submitted > 0 && submitted < rows.length && (
+      {isBoard && editable && submitted > 0 && submitted < rows.length && (
         <div className="close-round">
           {confirmClose ? (
             <form action={closeAction} onSubmit={() => setConfirmClose(false)}>

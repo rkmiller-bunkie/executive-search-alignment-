@@ -17,10 +17,10 @@ type SearchRow = {
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ password?: string }>;
+  searchParams: Promise<{ password?: string; deleted?: string }>;
 }) {
   const { supabase } = await requireStaff();
-  const { password } = await searchParams;
+  const { password, deleted } = await searchParams;
   const { data: searches, error } = await supabase
     .from("searches")
     .select("id, district_name, position_type, status, target_date, created_at")
@@ -45,6 +45,7 @@ export default async function DashboardPage({
       </div>
 
       {password === "changed" && <p className="notice ok">Your password was saved.</p>}
+      {deleted && <p className="notice ok">The search and all of its responses and reports were deleted.</p>}
       {error && <p className="notice warn">Searches could not be loaded: {error.message}</p>}
 
       {!error && open.length === 0 && closed.length === 0 && (

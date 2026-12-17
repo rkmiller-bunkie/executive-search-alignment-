@@ -38,16 +38,19 @@ export async function participantAction(
   if (search.status === "closed") return { error: "This search is closed." };
   const path = `/searches/${searchId}`;
 
-  // ---- Add a board member -------------------------------------------------
+  // ---- Add a trustee or candidate --------------------------------------
   if (intent === "add") {
-    if (search.board_round_closed_at) return { error: "The board round is closed, so no more trustees can be added." };
+    const kind = formData.get("kind") === "candidate" ? "candidate" : "board";
+    if (kind === "board" && search.board_round_closed_at) return { error: "The board round is closed, so no more trustees can be added." };
+    if (kind === "candidate" && !search.board_round_closed_at) return { error: "Candidates can be added once the board round is closed." };
+    const label = kind === "board" ? "trustee" : "candidate";
     const name = String(formData.get("name") ?? "").trim().slice(0, 120);
     const email = String(formData.get("email") ?? "").trim().toLowerCase().slice(0, 200);
-    if (!name) return { error: "Enter the trustee's name." };
+    if (!name) return { error: `Enter the ${label}'s name.` };
     if (email && !EMAIL_RE.test(email)) return { error: "That email address doesn't look right." };
-    const { error } = await supabase.from("participants").insert({ search_id: searchId, kind: "board", name, email: email || null });
-    if (error) return { error: `Could not add the trustee: ${error.message}` };
-    await logActivity(user.id, "participant_added", { district: search.district_name, name }, searchId);
+    const { error } = await supabase.from("participants").insert({ search_id: searchId, kind, name, email: email || null });
+    if (error) return { error: `Could not add the ${label}: ${error.message}` };
+    await logActivity(user.id, "participant_added", { district: search.district_name, name, kind }, searchId);
     revalidatePath(path);
     return { ok: `${name} was added. Create their link when you're ready to send it.` };
   }
@@ -76,7 +79,9 @@ export async function participantAction(
   if (intent === "invite" || intent === "remind") {
     if (p.status === "submitted") return { error: `${p.name} has already submitted.` };
     if (p.kind === "board" && search.board_round_closed_at) return { error: "The board round is closed." };
-    if (p.kind === "candidate") return { error: "Candidate links arrive in the next build stage." };
+    if (p.kind === "candidate" && !search.board_round_closed_at) {
+      return { error: "Candidate links unlock once the board round is closed." };
+    }
 
     const days = Number(await readSetting(supabase, "link_days", 14)) || 14;
     const token = newToken();
@@ -90,8 +95,9 @@ export async function participantAction(
       .eq("id", p.id);
     if (error) return { error: `Could not create the link: ${error.message}` };
 
-    if (search.status === "setting_up") {
-      await supabase.from("searches").update({ status: "board_assessment" }).eq("id", searchId);
+    const nextStatus = p.kind === "board" ? "board_assessment" : "candidate_assessment";
+    if (search.status === "setting_up" || (nextStatus === "candidate_assessment" && search.status === "board_assessment")) {
+      await supabase.from("searches").update({ status: nextStatus }).eq("id", searchId);
     }
 
     const link = assessmentUrl(await siteOrigin(), token);
@@ -112,6 +118,7 @@ export async function participantAction(
     await logActivity(user.id, intent === "invite" ? "link_created" : "reminder_link_created", {
       district: search.district_name,
       name: p.name,
+      kind: p.kind,
     }, searchId);
     revalidatePath(path);
     return { message: { forName: p.name, subject: msg.subject, body: msg.body, link, expires } };

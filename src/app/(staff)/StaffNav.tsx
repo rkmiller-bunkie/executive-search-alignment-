@@ -7,7 +7,7 @@ export function StaffNav({ isAdmin }: { isAdmin: boolean }) {
   const path = usePathname();
   const links = [
     { href: "/dashboard", label: "Searches" },
-    ...(isAdmin ? [{ href: "/admin/staff", label: "Staff" }, { href: "/admin/activity", label: "Activity" }] : []),
+    ...(isAdmin ? [{ href: "/admin/staff", label: "Staff" }, { href: "/admin/activity", label: "Activity" }, { href: "/admin/settings", label: "Settings" }] : []),
     { href: "/change-password", label: "Change password" },
   ];
   return (
