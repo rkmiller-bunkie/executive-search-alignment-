@@ -31,6 +31,8 @@ export default async function CandidateReportPage({ params }: { params: Promise<
       frozen={frozen}
       meta={`${search.district_name} · ${positionLabel(search)} search · ${snapshot.responded} of ${snapshot.invited} trustees responded · Candidate submitted ${formatDate(snapshot.candidateSubmittedAt)}`}
       backHref={`/searches/${id}`}
+      guide={search.guide_finalized_at ? search.interview_guide : null}
+      guideHref={`/searches/${id}/interview-guide`}
     />
   );
 }

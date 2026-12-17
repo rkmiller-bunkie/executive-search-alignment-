@@ -127,7 +127,6 @@ export type CandidateReport = {
   slider: null | { left: string; right: string; boardAvg: number; boardMin: number; boardMax: number; candidate: number; gap: number; level: Level; explanation: string };
   counts: Record<Level, number>;
   finding: string;
-  questions: { text: string; source: string }[];
   reflections: { reflection: Reflection; text: string }[];
 };
 
@@ -197,54 +196,9 @@ export function scoreCandidate(setup: QuestionSetup, board: Respondent[], candid
     finding += " No significant gaps.";
   }
 
-  // Interview questions from the largest gaps, ordered by relative size.
-  const candidates: { weight: number; text: string; source: string }[] = [];
-  for (const p of pairs.filter((x) => x.level !== "aligned")) {
-    const boardSide = p.avg < 0 ? p.pair.a : p.avg > 0 ? p.pair.b : null;
-    const candSide = p.candidate < 0 ? p.pair.a : p.pair.b;
-    const otherSide = p.candidate < 0 ? p.pair.b : p.pair.a;
-    let text: string;
-    if (!boardSide) {
-      text = `Our board is divided between "${lower(p.pair.a)}" and "${lower(p.pair.b)}." You lean toward "${lower(candSide)}." How would you work with a board that sees this differently?`;
-    } else if (boardSide !== candSide) {
-      text = `Our board leans toward "${lower(boardSide)}," while you lean toward "${lower(candSide)}." Tell us about a time you led in the way our board describes, and how you would approach this in our district.`;
-    } else if (Math.abs(p.candidate) > Math.abs(p.avg)) {
-      text = `You lean strongly toward "${lower(candSide)}," while our board leans only slightly that way. How would you balance that with "${lower(otherSide)}"?`;
-    } else {
-      text = `Our board feels strongly about "${lower(boardSide)}," while you lean only slightly that way. How would you make sure it gets the emphasis our board expects?`;
-    }
-    candidates.push({ weight: p.gap / 4, text, source: `Tradeoff ${p.index + 1} (${p.pair.domain}), gap ${p.gap.toFixed(1)}` });
-  }
-  for (const a of areas.filter((x) => x.level !== "aligned")) {
-    const text =
-      a.candidate < a.boardAvg
-        ? `You put ${a.candidate} points on ${lower(a.area.label)}, while our board averaged ${Math.round(a.boardAvg)}. How would you make sure this area gets the attention our board expects?`
-        : `You put ${a.candidate} points on ${lower(a.area.label)}, while our board averaged ${Math.round(a.boardAvg)}. Why does this area matter so much in how you lead, and how would that show up here?`;
-    candidates.push({ weight: a.gap / 40, text, source: `Priority points, ${a.area.label}, gap ${Math.round(a.gap)}` });
-  }
-  if (slider && slider.level !== "aligned") {
-    const c = slider.candidate * 10;
-    const bAvg = Math.round(slider.boardAvg * 10);
-    candidates.push({
-      weight: slider.gap / 10,
-      text: `You expect about ${c}% of your time on the ${lower(slider.right)} side, while our board expects about ${bAvg}%. Describe a typical week for you in this role.`,
-      source: `Time balance, gap ${slider.gap.toFixed(1)}`,
-    });
-  }
-  const questions = candidates
-    .sort((x, y) => y.weight - x.weight)
-    .slice(0, 6)
-    .map(({ text, source }) => ({ text, source }));
-
   const reflections = setup.reflections.map((reflection) => ({ reflection, text: candidate.reflections[reflection.id] ?? "" }));
 
-  return { board: b, pairs, domains, areas, slider, counts, finding, questions, reflections };
-}
-
-function lower(s: string): string {
-  // Lowercase the first letter unless the word looks like an acronym (e.g. "HR").
-  if (s.length > 1 && s[1] === s[1].toUpperCase() && /[A-Z]/.test(s[1])) return s;
-  return s.charAt(0).toLowerCase() + s.slice(1);
+  return { board: b, pairs, domains, areas, slider, counts, finding, reflections };
 }
 
 /** Stable, non-identifying labels for trustees: Trustee A, B, C... */

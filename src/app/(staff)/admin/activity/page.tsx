@@ -26,6 +26,10 @@ const ACTION_LABELS: Record<string, string> = {
   search_deleted_retention: "Search deleted automatically (retention period ended)",
   report_viewed: "Viewed a report",
   settings_updated: "Changed site settings",
+  guide_generated: "Generated an interview guide",
+  guide_saved: "Edited an interview guide",
+  guide_finalized: "Finalized an interview guide",
+  guide_unlocked: "Unlocked an interview guide",
 };
 
 type Row = {

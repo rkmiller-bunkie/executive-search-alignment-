@@ -1,4 +1,5 @@
 import { formatDate } from "@/lib/labels";
+import { listeningNotes, summarizeAlignment, type InterviewGuide } from "@/lib/guide";
 import type { CandidateSnapshot } from "@/lib/reports";
 import { LEVEL_LABEL, Legend, ReportFooter, ReportHeader, TradeoffScale } from "../../report-parts";
 
@@ -7,15 +8,22 @@ export function CandidateReportView({
   frozen,
   meta,
   backHref,
+  guide,
+  guideHref,
 }: {
   snapshot: CandidateSnapshot;
   frozen: boolean;
   meta: string;
   backHref: string;
+  /** Finalized shared interview guide, if any. */
+  guide: InterviewGuide | null;
+  guideHref: string;
 }) {
   const r = snapshot.report;
   const name = snapshot.candidateName;
   const significant = r.counts.significant;
+  const summary = summarizeAlignment(r);
+  const notes = guide ? listeningNotes(guide, r) : [];
   return (
     <article className="report">
       <ReportHeader
@@ -46,6 +54,36 @@ export function CandidateReportView({
           </div>
         </div>
       </div>
+
+      <section className="rsec">
+        <h2>Summary of alignment</h2>
+        <div className="summary-grid">
+          <div>
+            <h3>Strongest alignment</h3>
+            {summary.strongest.length ? (
+              <ul>
+                {summary.strongest.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="lede">No items where the board feels strongly and {name} clearly matches.</p>
+            )}
+          </div>
+          <div>
+            <h3>Largest differences</h3>
+            {summary.differences.length ? (
+              <ul>
+                {summary.differences.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="lede">No tradeoffs with a notable difference.</p>
+            )}
+          </div>
+        </div>
+      </section>
 
       <section className="rsec">
         <h2>Leadership tradeoffs by domain</h2>
@@ -143,20 +181,34 @@ export function CandidateReportView({
         </section>
       )}
 
-      <section className="rsec iq">
-        <h2>Suggested interview questions</h2>
-        <p className="lede">Drawn from the largest gaps, ordered by size. Add these to the standard interview set.</p>
-        {r.questions.length === 0 ? (
-          <p>No gaps large enough to suggest specific questions.</p>
+      <section className="rsec no-print facilitator-only">
+        <h2>
+          Shared questions to listen closely to <span className="pill">Facilitator only · not printed</span>
+        </h2>
+        {!guide ? (
+          <p className="lede" style={{ margin: 0 }}>
+            Every candidate is asked the same questions from the <a href={guideHref}>shared interview guide</a>. Once it&apos;s
+            finalized, this section shows which of those questions touch on {name}&apos;s largest differences from the board.
+          </p>
+        ) : notes.length === 0 ? (
+          <p className="lede" style={{ margin: 0 }}>
+            None of the shared questions cover a notable difference for {name}. Listen to all answers as usual.
+          </p>
         ) : (
-          <ol className="qs">
-            {r.questions.map((q) => (
-              <li key={q.source}>
-                {q.text}
-                <span>{q.source}</span>
-              </li>
-            ))}
-          </ol>
+          <>
+            <p className="lede">
+              Every candidate is asked the same questions. These notes only point to where {name}&apos;s own answers differed from
+              the board, so you know where to listen closely. Don&apos;t share them with the panel or change the questions.
+            </p>
+            <ol className="qs">
+              {notes.map((n) => (
+                <li key={n.topicIndex}>
+                  {n.question}
+                  <span>{n.note}</span>
+                </li>
+              ))}
+            </ol>
+          </>
         )}
       </section>
 

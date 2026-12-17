@@ -126,6 +126,24 @@ export default async function SearchPage({
         reportLinks
       />
 
+      <section className="card">
+        <div className="head-row" style={{ marginBottom: 6 }}>
+          <h2>Interview guide</h2>
+          {roundClosed && (search.interview_guide || candidateRows.some((r) => r.status === "submitted")) && (
+            <Link className="btn small" href={`/searches/${search.id}/interview-guide`}>
+              {search.guide_finalized_at ? "Open interview guide" : search.interview_guide ? "Edit interview guide" : "Create interview guide"}
+            </Link>
+          )}
+        </div>
+        <p className="lede" style={{ margin: 0 }}>
+          {search.guide_finalized_at
+            ? `Finalized ${formatDate(search.guide_finalized_at)}. Every candidate is asked these questions.`
+            : search.interview_guide
+              ? "Draft. Finalize it before interviews so every candidate is asked the same questions."
+              : "One shared set of questions for every candidate, generated from all candidates' results once they submit."}
+        </p>
+      </section>
+
       <LifecycleControls
         searchId={search.id}
         status={search.status}

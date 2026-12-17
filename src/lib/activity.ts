@@ -21,7 +21,11 @@ export type ActivityAction =
   | "search_reopened"
   | "search_deleted"
   | "report_viewed"
-  | "settings_updated";
+  | "settings_updated"
+  | "guide_generated"
+  | "guide_saved"
+  | "guide_finalized"
+  | "guide_unlocked";
 
 /**
  * Append an entry to the activity log. Written with the service role so the
