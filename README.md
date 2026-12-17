@@ -29,6 +29,11 @@ Built with Next.js, hosted on Vercel, with data and logins in Supabase.
 - **Automatic deletion** of closed searches after the retention period (12 months by default) via a nightly database job; admins can delete a search early
 - Admin **Settings**: retention period, link lifetime, expiring-soon warning, and the list of scheduled deletions
 
+**Interview guide**
+- One **shared interview guide** per search, so every candidate is asked the same questions. County standard questions come first; leadership alignment questions are generated across all candidates from where the board feels strongly and where candidates differ, worded neutrally, each with the same follow-up prompts.
+- Facilitators can edit, reorder or remove questions, then **finalize** the guide (locks it) before interviews. Printable panel packet with note space under each question.
+- Candidate alignment reports now show a printed **Summary of alignment** (strongest alignment and largest differences) instead of per-candidate questions, plus **facilitator-only listening notes** that point to the shared questions most relevant to that candidate. The notes are never printed.
+
 ### How private links work
 
 Only a SHA-256 hash of each link is stored, so a link can be shown to the facilitator only once, when it's created. To remind someone, create a new link: the old one stops working immediately. Board members and candidates never get database access; the server checks the link and saves their answers.
@@ -45,6 +50,7 @@ Do these in order. You'll need about 20 minutes.
 2. When it's ready, open **SQL Editor > New query**, paste the whole of [`supabase/migrations/0001_initial_schema.sql`](supabase/migrations/0001_initial_schema.sql) and click **Run**. It should finish with "Success. No rows returned".
    Then do the same with [`supabase/migrations/0002_table_grants.sql`](supabase/migrations/0002_table_grants.sql). Without it, sign-in fails with "permission denied for table profiles".
    Then run [`supabase/migrations/0003_retention_job.sql`](supabase/migrations/0003_retention_job.sql), which schedules the nightly deletion of expired searches. If it reports that `pg_cron` isn't available, turn on **Integrations > Cron** in Supabase and run it again.
+   Then run [`supabase/migrations/0004_interview_guide.sql`](supabase/migrations/0004_interview_guide.sql), which adds storage for the interview guide.
 3. Under **Authentication > Sign In / Providers**, turn **off** "Allow new users to sign up". Only the admin creates accounts.
 4. Create your own login: **Authentication > Users > Add user > Create new user**, with your email and a strong password, and tick **Auto Confirm User**.
 5. Make yourself admin: open [`supabase/create_first_admin.sql`](supabase/create_first_admin.sql), replace `you@example.org` with your email (three places), paste it into a new SQL query and run it.

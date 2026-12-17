@@ -317,3 +317,31 @@ ol.qs li span { display: block; font-size: 13px; color: var(--mute); margin-top:
   .rsec.iq { break-before: page; border-top: 0; }
   .pill { border: 1px solid var(--line); }
 }
+
+/* Interview guide */
+.print-only { display: none; }
+.gtopic { border-top: 1px solid var(--line); padding: 14px 0; }
+.gtopic-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 4px; }
+.why { font-size: 14px; color: var(--mute); margin: 4px 0 10px; }
+.why .pill { font-size: 12px; margin-right: 4px; background: color-mix(in srgb, var(--acc) 20%, transparent); color: #7a4a0c; }
+.guide-instr { margin: 12px 0 6px; padding: 12px 14px; background: var(--soft); border-left: 3px solid var(--lead); border-radius: 0 6px 6px 0; }
+.guide-fill { gap: 24px; flex-wrap: wrap; margin: 14px 0 4px; font-size: 10.5pt; }
+.gq { padding: 10px 0; border-top: 1px solid var(--line); break-inside: avoid; }
+.gq-text { margin: 0; font-size: 16px; }
+.gq-probes { margin: 6px 0 0; padding-left: 22px; color: var(--mute); font-size: 15px; }
+.gq-probes li::marker { content: "→  "; }
+@media print {
+  .print-only { display: block; }
+  .guide-fill.print-only { display: flex; }
+  .gq-notes { height: 1.35in; border: 1px solid #c9d1d9; border-radius: 4px; margin-top: 8px; }
+  .gq-text { font-size: 11pt; }
+  .gq-probes { font-size: 10pt; }
+  .guide-doc .rsec { break-before: auto; }
+}
+.summary-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px; }
+.summary-grid h3 { font-size: 16px; font-weight: 800; margin: 0 0 6px; }
+.summary-grid ul { margin: 0; padding-left: 20px; display: grid; gap: 8px; font-size: 15px; }
+.facilitator-only { background: color-mix(in srgb, var(--acc) 7%, var(--bg)); border: 1px dashed color-mix(in srgb, var(--acc) 60%, transparent); border-radius: 10px; padding: 18px 20px; margin: 20px 0; }
+.facilitator-only h2 { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.facilitator-only .pill { font-size: 12px; background: color-mix(in srgb, var(--acc) 25%, transparent); color: #7a4a0c; }
+@media screen and (max-width: 820px) { .summary-grid { grid-template-columns: 1fr; } }

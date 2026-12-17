@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { PositionType, QuestionSetup } from "@/lib/questions";
+import type { InterviewGuide } from "@/lib/guide";
 
 export type SearchStatus = "setting_up" | "board_assessment" | "candidate_assessment" | "closed";
 
@@ -18,6 +19,8 @@ export type Search = {
   board_round_closed_at: string | null;
   closed_at: string | null;
   delete_after: string | null;
+  interview_guide: InterviewGuide | null;
+  guide_finalized_at: string | null;
   created_at: string;
 };
 
@@ -38,7 +41,7 @@ export type Participant = {
 export type DisplayStatus = "not_sent" | "sent" | "expiring" | "expired" | "submitted";
 
 export const SEARCH_COLUMNS =
-  "id, district_name, position_type, position_title, facilitator_id, start_date, target_date, status, question_setup, board_round_closed_at, closed_at, delete_after, created_at";
+  "id, district_name, position_type, position_title, facilitator_id, start_date, target_date, status, question_setup, board_round_closed_at, closed_at, delete_after, interview_guide, guide_finalized_at, created_at";
 
 export const PARTICIPANT_COLUMNS =
   "id, search_id, kind, name, email, token_hash, link_expires_at, status, sent_at, submitted_at, created_at";
