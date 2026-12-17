@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { requireStaff } from "@/lib/auth";
 import { POSITION_LABELS, STATUS_LABELS, formatDate } from "@/lib/labels";
 
@@ -38,9 +39,9 @@ export default async function DashboardPage({
             Every search the county is running or has run in the last year.
           </p>
         </div>
-        <button className="btn" type="button" disabled title="Available in the next build stage">
+        <Link className="btn" href="/searches/new">
           New search
-        </button>
+        </Link>
       </div>
 
       {password === "changed" && <p className="notice ok">Your password was saved.</p>}
@@ -49,7 +50,7 @@ export default async function DashboardPage({
       {!error && open.length === 0 && closed.length === 0 && (
         <div className="empty">
           <b>No searches yet</b>
-          Creating a search, adding trustees and candidates, and sending private links arrive in the next build stage.
+          Click New search to start one for a district.
         </div>
       )}
 
@@ -77,7 +78,11 @@ function SearchTable({ title, rows }: { title: string; rows: SearchRow[] }) {
           <tbody>
             {rows.map((s) => (
               <tr key={s.id}>
-                <td data-l="District">{s.district_name}</td>
+                <td data-l="District">
+                  <Link href={`/searches/${s.id}`}>
+                    <b>{s.district_name}</b>
+                  </Link>
+                </td>
                 <td data-l="Position">{POSITION_LABELS[s.position_type]}</td>
                 <td data-l="Stage">
                   <span className="pill">{STATUS_LABELS[s.status]}</span>

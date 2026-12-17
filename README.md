@@ -4,16 +4,29 @@ Shasta County Office of Education's tool for school district executive searches.
 
 Built with Next.js, hosted on Vercel, with data and logins in Supabase.
 
-## What's in this version (stage 1)
+## What's in this version
 
+**Stage 1**
 - Staff sign-in page (email and password; no public sign-up)
 - First sign-in with a temporary password forces the staff member to choose their own
 - Admin **Staff** page: create accounts with a temporary password, reset passwords, deactivate and reactivate
-- Admin **Activity** page: sign-ins and account changes, newest first
-- **Searches** dashboard (empty until stage 2)
-- Full database schema with row-level security for everything planned, including searches, private links, responses, frozen reports, the activity log and settings
+- Admin **Activity** page
+- Full database schema with row-level security
 
-Coming next: creating searches and the question setup, private links for trustees and candidates, the assessments, the alignment reports and PDF download, and automatic deletion one year after a search closes.
+**Stage 2**
+- **New search**: district, position type, facilitator and dates
+- **Question setup** per search: position presets, turn items on or off, add custom tradeoffs and reflection prompts, edit the time slider, live board and candidate preview. Questions lock once the first private link is created.
+- **Board members**: add trustees, create a private link and a ready-to-paste invitation, create a fresh link with a reminder, remove someone who hasn't submitted
+- **Private-link assessment** (`/a/<link>`): trustees complete the board version; links work once, expire after 14 days, and are stored only as a hash
+- **Board round**: closes automatically when every trustee submits, or the facilitator can close it early
+
+Coming next (stage 3): candidate links, the board alignment check, candidate alignment reports, PDF download, closing and freezing a search, and automatic deletion one year after closing.
+
+### How private links work
+
+Only a SHA-256 hash of each link is stored, so a link can be shown to the facilitator only once, when it's created. To remind someone, create a new link: the old one stops working immediately. Board members and candidates never get database access; the server checks the link and saves their answers.
+
+Optional environment variable: `SITE_URL` (for example `https://search.example.org`) makes links use a custom domain. Without it, links use whatever address the site was opened on.
 
 ## One-time setup
 
@@ -71,7 +84,7 @@ npm run build
 | --- | --- | --- |
 | Admin | Email and password | Everything, including staff accounts and the activity log |
 | Facilitator | Email and password | Run every search and view reports |
-| Board member, candidate | A private link per person (stage 2) | Complete only their own assessment, once |
+| Board member, candidate | A private link per person | Complete only their own assessment, once |
 
 Access rules are enforced inside the database (row-level security), not only by hiding things on screen. Signed-out visitors can't read any table. Staff accounts, the activity log and settings can only be changed by the server after it checks the person's role.
 

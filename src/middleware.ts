@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 // Pages that require a signed-in staff member.
-const PROTECTED = ["/dashboard", "/admin", "/change-password"];
+const PROTECTED = ["/dashboard", "/admin", "/change-password", "/searches"];
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
