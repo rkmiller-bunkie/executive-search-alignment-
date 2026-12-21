@@ -60,16 +60,33 @@ export function displayStatus(p: Participant, reminderDays: number, now = new Da
   return "sent";
 }
 
+/** Thrown when the database itself fails, so it isn't mistaken for "not found". */
+export class DatabaseError extends Error {
+  constructor(what: string, detail: string) {
+    super(`Database error while loading ${what}: ${detail}`);
+    this.name = "DatabaseError";
+  }
+}
+
+/** Returns null only when the search really doesn't exist. Database failures throw. */
 export async function loadSearch(supabase: SupabaseClient, id: string) {
   if (!isUuid(id)) return null;
-  const { data: search } = await supabase.from("searches").select(SEARCH_COLUMNS).eq("id", id).maybeSingle<Search>();
+  const { data: search, error } = await supabase.from("searches").select(SEARCH_COLUMNS).eq("id", id).maybeSingle<Search>();
+  if (error) {
+    console.error("[loadSearch] search query failed", error);
+    throw new DatabaseError("the search", error.message);
+  }
   if (!search) return null;
-  const { data: participants } = await supabase
+  const { data: participants, error: pError } = await supabase
     .from("participants")
     .select(PARTICIPANT_COLUMNS)
     .eq("search_id", id)
     .order("created_at", { ascending: true })
     .returns<Participant[]>();
+  if (pError) {
+    console.error("[loadSearch] participants query failed", pError);
+    throw new DatabaseError("participants", pError.message);
+  }
   return { search, participants: participants ?? [] };
 }
 

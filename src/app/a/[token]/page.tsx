@@ -22,6 +22,10 @@ const STATES = {
     title: "This link has expired",
     body: "Please contact your search facilitator for a new link.",
   },
+  error: {
+    title: "Something went wrong on our end",
+    body: "Your link is fine, but the assessment couldn't be loaded right now. Please try again in a little while. If it keeps happening, contact your search facilitator.",
+  },
   closed: {
     title: "This assessment is closed",
     body: "Responses are no longer being collected. If you think this is a mistake, please contact your search facilitator.",
