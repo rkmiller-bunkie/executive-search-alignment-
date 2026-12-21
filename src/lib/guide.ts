@@ -247,7 +247,7 @@ export function validateGuide(input: unknown): { ok: true; guide: InterviewGuide
   }
   const standardQuestions = g.standardQuestions.map(text).filter(Boolean);
   if (standardQuestions.length > GUIDE_LIMITS.standardMax) return { ok: false, error: `Use no more than ${GUIDE_LIMITS.standardMax} standard questions.` };
-  if (!topics.length && !standardQuestions.length) return { ok: false, error: "The guide needs at least one question." };
+  if (!topics.length) return { ok: false, error: "Keep at least one question." };
   return {
     ok: true,
     guide: {
