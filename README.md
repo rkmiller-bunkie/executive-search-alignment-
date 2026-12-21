@@ -22,7 +22,7 @@ Built with Next.js, hosted on Vercel, with data and logins in Supabase.
 
 **Stage 3**
 - **Candidates**: unlock once the board round is closed; same private links, ready-to-paste invitations (which never mention the board's assessment) and reminders
-- **Board alignment check**: where trustees agree and disagree, by domain, with trustees shown as Trustee A, B, C
+- **Board alignment check**: a summary of where the board agrees and where views diverge, top priorities by points, and every item labeled Strong agreement, General agreement, Mostly agree or Divided. No candidate information; trustees shown as Trustee A, B, C
 - **Candidate alignment report**: gaps against the board average by domain, priority points, time balance, board disagreements and suggested interview questions
 - **Print or save as PDF** from either report (letter size, interview questions on their own page)
 - **Close search**: freezes every report, turns off outstanding links and sets the deletion date; **reopen** to fix a mistake

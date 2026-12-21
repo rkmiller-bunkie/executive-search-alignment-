@@ -1,3 +1,4 @@
+import { AGREEMENT_LABEL, areaAgreement, pairAgreement, sliderAgreement, summarizeBoard, type Agreement } from "@/lib/board-agreement";
 import { formatDate } from "@/lib/labels";
 import type { BoardSnapshot } from "@/lib/reports";
 import { Legend, ReportFooter, ReportHeader, TradeoffScale } from "../report-parts";
@@ -5,7 +6,8 @@ import { Legend, ReportFooter, ReportHeader, TradeoffScale } from "../report-par
 export function BoardReportView({ snapshot, frozen, meta, backHref }: { snapshot: BoardSnapshot; frozen: boolean; meta: string; backHref: string }) {
   const r = snapshot.report;
   const domains = [...new Set(r.pairs.map((p) => p.pair.domain))];
-  const agreed = r.pairs.filter((p) => !p.disagreement).length;
+  const summary = summarizeBoard(r);
+  const agreed = summary.counts.strong + summary.counts.general + summary.counts.mostly;
 
   return (
     <article className="report">
@@ -18,19 +20,28 @@ export function BoardReportView({ snapshot, frozen, meta, backHref }: { snapshot
 
       <div className="report-head">
         <p className="finding">
-          Trustees broadly agree on {agreed} of {r.pairs.length} tradeoffs.{" "}
-          {r.disagreements.length
-            ? `${r.disagreements.length} ${r.disagreements.length === 1 ? "item shows" : "items show"} real disagreement and should be discussed with the full board before candidate interviews.`
-            : "No items show major disagreement."}
+          Trustees agree on {agreed} of {r.pairs.length} tradeoffs, {summary.counts.strong + summary.counts.general} of them
+          unanimously.{" "}
+          {summary.diverge.length
+            ? `Views diverge on ${summary.diverge.length} ${summary.diverge.length === 1 ? "item" : "items"}, worth discussing with the full board before candidate interviews.`
+            : "No items show a real divide."}
         </p>
         <div className="kpis">
           <div className="kpi d">
             <b>{snapshot.responded}</b>
             <span>Trustees responded</span>
           </div>
+          <div className="kpi a">
+            <b>{summary.counts.strong + summary.counts.general}</b>
+            <span>Unanimous items</span>
+          </div>
+          <div className="kpi e">
+            <b>{summary.counts.mostly}</b>
+            <span>Mostly agree</span>
+          </div>
           <div className="kpi g">
-            <b>{r.disagreements.length}</b>
-            <span>Disagreements</span>
+            <b>{summary.counts.divided}</b>
+            <span>Divided items</span>
           </div>
         </div>
       </div>
@@ -39,20 +50,40 @@ export function BoardReportView({ snapshot, frozen, meta, backHref }: { snapshot
         The letters don&apos;t follow seating or alphabetical order.
       </p>
 
-      {r.disagreements.length > 0 && (
-        <section className="rsec">
-          <h2>Disagreements to resolve</h2>
-          <p className="lede">Trustees 3 or more scale points apart on a tradeoff, 20 or more points apart on a priority area, or 4 or more positions apart on the time slider.</p>
-          <div className="flags">
-            {r.disagreements.map((d) => (
-              <div className="fc" key={d.title}>
-                <b>{d.title}</b>
-                <p>{d.detail}</p>
-              </div>
-            ))}
+      <section className="rsec">
+        <h2>Summary</h2>
+        <div className="summary-grid">
+          <div>
+            <h3>Where the board agrees</h3>
+            {summary.agree.length ? (
+              <ul>
+                {summary.agree.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="lede">No tradeoffs where trustees clearly agree.</p>
+            )}
           </div>
-        </section>
-      )}
+          <div>
+            <h3>Where views diverge</h3>
+            {summary.diverge.length ? (
+              <ul>
+                {summary.diverge.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="lede">No items where trustees are clearly divided.</p>
+            )}
+          </div>
+        </div>
+        {summary.topPriorities.length > 0 && (
+          <p style={{ margin: "16px 0 0" }}>
+            <b>Top priorities by points:</b> {summary.topPriorities.join(" · ")}
+          </p>
+        )}
+      </section>
 
       <section className="rsec">
         <h2>Leadership tradeoffs by domain</h2>
@@ -70,9 +101,7 @@ export function BoardReportView({ snapshot, frozen, meta, backHref }: { snapshot
                   </div>
                   <TradeoffScale p={p} />
                   <div className="b">B. {p.pair.b}</div>
-                  <span className={`flag ${p.disagreement ? "significant" : "aligned"}`}>
-                    {p.disagreement ? `Disagreement · spread ${p.spread}` : `Average ${p.avg.toFixed(1)}`}
-                  </span>
+                  <AgreementFlag level={pairAgreement(p)} />
                 </div>
               ))}
           </div>
@@ -98,7 +127,9 @@ export function BoardReportView({ snapshot, frozen, meta, backHref }: { snapshot
                           {" "}
                           ({a.min}–{a.max})
                         </span>
-                        {a.disagreement && <b className="gaptxt significant"> · disagreement</b>}
+                        <span style={{ marginLeft: 8 }}>
+                          <AgreementFlag level={areaAgreement(a)} />
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -123,7 +154,8 @@ export function BoardReportView({ snapshot, frozen, meta, backHref }: { snapshot
                 </div>
               </div>
               <p className="lede">
-                Trustees ranged from {r.slider.min * 10}% to {r.slider.max * 10}% {r.slider.right.toLowerCase()} time.
+                Trustees ranged from {r.slider.min * 10}% to {r.slider.max * 10}% {r.slider.right.toLowerCase()} time.{" "}
+                <AgreementFlag level={sliderAgreement(r.slider.min, r.slider.max)} />
               </p>
               {r.slider.explanations.map((e) => (
                 <blockquote className="quote" key={e.label}>
@@ -155,4 +187,10 @@ export function BoardReportView({ snapshot, frozen, meta, backHref }: { snapshot
       <ReportFooter responded={snapshot.responded} invited={snapshot.invited} />
     </article>
   );
+}
+
+const FLAG_CLASS: Record<Agreement, string> = { strong: "agree-strong", general: "agree", mostly: "agree-mostly", divided: "divided" };
+
+function AgreementFlag({ level }: { level: Agreement }) {
+  return <span className={`flag ${FLAG_CLASS[level]}`}>{AGREEMENT_LABEL[level]}</span>;
 }

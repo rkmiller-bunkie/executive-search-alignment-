@@ -354,3 +354,9 @@ ol.qs li span { display: block; font-size: 13px; color: var(--mute); margin-top:
 .confirm-delete .copy-row input { min-width: 120px; }
 .confirm-delete .error { margin-top: 6px; font-size: 14px; }
 @media (max-width: 600px) { .row-delete { justify-content: flex-start; } .row-delete::before { content: none !important; } }
+
+/* Board agreement labels */
+.flag.agree-strong { background: var(--okc, #2f7a4f); color: #fff; }
+.flag.agree { color: #2f7a4f; background: color-mix(in srgb, #2f7a4f 14%, transparent); }
+.flag.agree-mostly { background: color-mix(in srgb, #c9781a 18%, transparent); color: #6b4410; }
+.flag.divided { background: #a3301f; color: #fff; }
