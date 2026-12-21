@@ -117,7 +117,7 @@ export function BoardReportView({ snapshot, frozen, meta, backHref }: { snapshot
               {[...r.areas]
                 .sort((x, y) => y.avg - x.avg)
                 .map((a) => (
-                  <div className="prow" key={a.area.id}>
+                  <div className="prow prow-flag" key={a.area.id}>
                     <span>{a.area.label}</span>
                     <div className="pb">
                       <div>
@@ -127,11 +127,9 @@ export function BoardReportView({ snapshot, frozen, meta, backHref }: { snapshot
                           {" "}
                           ({a.min}–{a.max})
                         </span>
-                        <span style={{ marginLeft: 8 }}>
-                          <AgreementFlag level={areaAgreement(a)} />
-                        </span>
                       </div>
                     </div>
+                    <AgreementFlag level={areaAgreement(a)} />
                   </div>
                 ))}
             </div>
@@ -153,8 +151,10 @@ export function BoardReportView({ snapshot, frozen, meta, backHref }: { snapshot
                   </div>
                 </div>
               </div>
-              <p className="lede">
-                Trustees ranged from {r.slider.min * 10}% to {r.slider.max * 10}% {r.slider.right.toLowerCase()} time.{" "}
+              <p className="lede slider-range">
+                <span>
+                  Trustees ranged from {r.slider.min * 10}% to {r.slider.max * 10}% {r.slider.right.toLowerCase()} time.
+                </span>
                 <AgreementFlag level={sliderAgreement(r.slider.min, r.slider.max)} />
               </p>
               {r.slider.explanations.map((e) => (
