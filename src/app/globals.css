@@ -248,7 +248,7 @@ textarea:focus, input[type="date"]:focus, input[type="number"]:focus { outline: 
 .rdom { margin-top: 18px; break-inside: avoid; }
 .rdom h3 { font-size: 17px; font-weight: 800; margin: 0 0 4px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .rdom h3 small { font-weight: 500; font-size: 14px; color: var(--mute); }
-.ritem { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr) 150px; gap: 14px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.ritem { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1fr) max-content; gap: 14px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
 .ritem .a { text-align: right; }
 .scale { position: relative; height: 46px; }
 .scale::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: var(--line); }
@@ -354,3 +354,25 @@ ol.qs li span { display: block; font-size: 13px; color: var(--mute); margin-top:
 .confirm-delete .copy-row input { min-width: 120px; }
 .confirm-delete .error { margin-top: 6px; font-size: 14px; }
 @media (max-width: 600px) { .row-delete { justify-content: flex-start; } .row-delete::before { content: none !important; } }
+
+/* Board agreement labels */
+.flag.agree-strong { background: var(--okc, #2f7a4f); color: #fff; }
+.flag.agree { color: #2f7a4f; background: color-mix(in srgb, #2f7a4f 14%, transparent); }
+.flag.agree-mostly { background: color-mix(in srgb, #c9781a 18%, transparent); color: #6b4410; }
+.flag.divided { background: #a3301f; color: #fff; }
+
+/* Keep agreement labels in their own space so nothing overlaps */
+.prow-flag { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max-content; }
+.prow-flag .flag { justify-self: end; }
+.slider-range { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.pb div { flex-wrap: wrap; }
+@media screen and (max-width: 1100px) {
+  .rsplit { grid-template-columns: 1fr; gap: 28px; }
+}
+@media screen and (max-width: 600px) {
+  .prow-flag { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .prow-flag .flag { grid-column: 1 / -1; justify-self: start; }
+}
+@media print {
+  .rsplit { grid-template-columns: 1fr; gap: 18px; }
+}
